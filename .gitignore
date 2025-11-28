@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+target/
+dist/
+
+# Environment Variables & Secrets
+.env
+
+# IDE & System Files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Build Artifacts
+backend/target/
+frontend/dist/
+
+# Local Docker Data (if ever mapped locally)
+postgres-data/
+uploads/

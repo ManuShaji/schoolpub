@@ -1,0 +1,86 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: school-postgres
+    environment:
+      POSTGRES_DB: littleangels_school
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-12345}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - school-network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Spring Boot Backend
+  backend:
+    build: ./backend
+    container_name: school-backend
+    environment:
+      # Database Configuration
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/littleangels_school
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-12345}
+
+      # File Upload Configuration
+      APP_FILE_UPLOAD_DIR: /app/uploads
+
+      # JWT Configuration (use environment variable in production)
+      JWT_SECRET: ${JWT_SECRET:-0f1d2c3b4a5968778899aabbccddeeff00112233445566778899aabbccddeeff}
+      JWT_EXPIRATION: 604800000
+
+      # Mail Configuration (use environment variables in production)
+      SPRING_MAIL_HOST: smtp.gmail.com
+      SPRING_MAIL_PORT: 587
+      SPRING_MAIL_USERNAME: ${MAIL_USERNAME:-ms.vadakeparambil@gmail.com}
+      SPRING_MAIL_PASSWORD: ${MAIL_PASSWORD:-utgnjhbdqncabqna}
+
+      # Admin Configuration
+      ADMIN_DEFAULT_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      ADMIN_RESET_EMAIL: ${ADMIN_EMAIL:-ms.vadakeparambil@gmail.com}
+
+    volumes:
+      # Mount volume for persistent file storage
+      - school-uploads:/app/uploads
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - school-network
+    restart: unless-stopped
+
+  # React Frontend
+  frontend:
+    build: ./frontend
+    container_name: school-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - school-network
+    restart: unless-stopped
+
+volumes:
+  # PostgreSQL data volume
+  postgres-data:
+    driver: local
+
+  # Uploaded files volume (PDFs, images, etc.)
+  school-uploads:
+    driver: local
+
+networks:
+  school-network:
+    driver: bridge

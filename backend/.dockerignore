@@ -1,0 +1,17 @@
+# IDE files
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Exclude target folder contents except JAR
+target/*
+!target/*.jar
